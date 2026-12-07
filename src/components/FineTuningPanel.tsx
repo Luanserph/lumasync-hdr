@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Eye, RotateCcw, SlidersHorizontal, Wand2 } from "lucide-react";
 import type { CalibrationParameters } from "../types";
 
@@ -19,6 +20,7 @@ export const FineTuningPanel: React.FC<Props> = ({
   onApplyCustom,
   onOpenVisualTest,
 }) => {
+  const { t } = useTranslation();
   const update = <K extends keyof CalibrationParameters>(
     key: K,
     value: CalibrationParameters[K]
@@ -47,7 +49,7 @@ export const FineTuningPanel: React.FC<Props> = ({
         <div className="flex items-center gap-2.5">
           <SlidersHorizontal className="h-4 w-4 text-cyan-400" />
           <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-200">
-            Modo Ajuste Fino & Teste Visual
+            {t("fine.title")}
           </h3>
         </div>
         <div className="flex items-center gap-2">
@@ -57,7 +59,7 @@ export const FineTuningPanel: React.FC<Props> = ({
             className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700/80 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-600 hover:text-zinc-100"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Restaurar Solver
+            {t("fine.resetSolver")}
           </button>
           <button
             type="button"
@@ -65,7 +67,7 @@ export const FineTuningPanel: React.FC<Props> = ({
             className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/25"
           >
             <Eye className="h-3.5 w-3.5" />
-            Teste Visual (Clipping)
+            {t("fine.visualTest")}
           </button>
         </div>
       </div>
@@ -237,9 +239,7 @@ export const FineTuningPanel: React.FC<Props> = ({
             className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-cyan-400/40 bg-cyan-500/20 px-4 py-2 text-xs font-semibold text-cyan-100 transition hover:bg-cyan-500/30 disabled:opacity-50"
           >
             <Wand2 className="h-3.5 w-3.5" />
-            {isApplying
-              ? "Gerando e Aplicando Perfil..."
-              : "Aplicar Ajuste Fino no Windows (MHC2)"}
+            {isApplying ? t("fine.applying") : t("fine.apply")}
           </button>
         </div>
       </div>

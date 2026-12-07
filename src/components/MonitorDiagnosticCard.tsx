@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Activity,
   AlertTriangle,
@@ -29,6 +30,7 @@ export const MonitorDiagnosticCard: React.FC<Props> = ({
   onDdcBrightness,
   onDdcContrast,
 }) => {
+  const { t } = useTranslation();
   const { dxgi, edid, ddc, solver } = monitor;
   const [localBrightness, setLocalBrightness] = useState<number>(
     ddc.brightness?.current ?? 50
@@ -36,7 +38,6 @@ export const MonitorDiagnosticCard: React.FC<Props> = ({
   const [localContrast, setLocalContrast] = useState<number>(
     ddc.contrast?.current ?? 50
   );
-  const [showBitDepthHelp, setShowBitDepthHelp] = useState<boolean>(false);
 
   React.useEffect(() => {
     if (ddc.brightness) setLocalBrightness(ddc.brightness.current);
@@ -53,16 +54,16 @@ export const MonitorDiagnosticCard: React.FC<Props> = ({
   const matchBadge =
     solver.match_source === "exact_edid"
       ? {
-          label: "DB Hardware Exato",
+          label: t("monitor.matchExact"),
           cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
         }
       : solver.match_source === "model_pattern"
         ? {
-            label: "DB Modelo Correspondente",
+            label: t("monitor.matchPattern"),
             cls: "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
           }
         : {
-            label: "Heurística EDID + DXGI",
+            label: t("monitor.matchHeuristic"),
             cls: "bg-amber-500/15 text-amber-300 border-amber-500/30",
           };
 
@@ -105,15 +106,13 @@ export const MonitorDiagnosticCard: React.FC<Props> = ({
                   {dxgi.bits_per_color}-bit
                 </span>
                 {showLowBitDepthWarning && (
-                  <button
-                    type="button"
-                    onClick={() => setShowBitDepthHelp((v) => !v)}
-                    className="inline-flex items-center gap-1 rounded border border-amber-400/50 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300 transition hover:bg-amber-500/25"
-                    title="HDR ativo com menos de 10 bits por canal — clique para ver como configurar 10 bpc"
+                  <span
+                    className="inline-flex items-center gap-1 rounded border border-amber-400/50 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300"
+                    title={t("monitor.lowBitTitle", { bits: dxgi.bits_per_color })}
                   >
                     <AlertTriangle className="h-3 w-3" />
-                    8-bit em HDR (trocar para 10 bpc)
-                  </button>
+                    {t("monitor.lowBitBadge")}
+                  </span>
                 )}
               </span>
               <span className="text-zinc-500">{dxgi.device_name}</span>
@@ -148,10 +147,10 @@ export const MonitorDiagnosticCard: React.FC<Props> = ({
           >
             <Power className="h-3.5 w-3.5" />
             {togglingHdr
-              ? "Alternando..."
+              ? t("monitor.toggling")
               : dxgi.hdr_enabled
-                ? "HDR ATIVO"
-                : "HDR DESLIGADO"}
+                ? t("monitor.hdrActive")
+                : t("monitor.hdrOff")}
           </button>
         </div>
       </div>
@@ -162,19 +161,10 @@ export const MonitorDiagnosticCard: React.FC<Props> = ({
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
           <div className="space-y-1">
             <div className="font-semibold text-amber-200">
-              Alerta de Profundidade de Cor ({dxgi.bits_per_color}-bit ativo em HDR)
+              {t("monitor.lowBitTitle", { bits: dxgi.bits_per_color })}
             </div>
             <p className="leading-relaxed text-amber-100/90">
-              Sinal HDR10 em {dxgi.bits_per_color}-bit depende de dithering temporal e pode gerar banding em gradientes.{" "}
-              <span className="font-medium text-amber-200">
-                Como ativar 10 bpc no Painel de Controle NVIDIA:
-              </span>{" "}
-              abra <em>Painel de Controle NVIDIA → Vídeo → Mudar resolução → Usar configurações de cor da NVIDIA → Profundidade de cor de saída: 10 bpc</em> (RGB Completo).
-              {showBitDepthHelp && (
-                <span className="mt-1 block text-[11px] text-amber-200/80">
-                  Dica: se 10 bpc não aparecer em DisplayPort/HDMI na taxa máxima de Hz, verifique se o cabo é DP 1.4+ (DSC) ou HDMI 2.1, ou reduza temporariamente a taxa de atualização para confirmar o link 10-bit.
-                </span>
-              )}
+              {t("monitor.lowBitBody", { bits: dxgi.bits_per_color })}
             </p>
           </div>
         </div>
@@ -185,7 +175,7 @@ export const MonitorDiagnosticCard: React.FC<Props> = ({
         {/* Piso de Preto */}
         <div className="rounded-lg border border-zinc-800/80 bg-[#090c12] p-3.5">
           <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-zinc-500">
-            <span>Piso de Preto (Alvo)</span>
+            <span>{t("monitor.blackFloor")}</span>
             <Activity className="h-3.5 w-3.5 text-zinc-600" />
           </div>
           <div className="font-mono-tech mt-1.5 text-xl font-semibold text-zinc-100">
@@ -195,14 +185,14 @@ export const MonitorDiagnosticCard: React.FC<Props> = ({
             <span className="text-xs font-normal text-zinc-400">nits</span>
           </div>
           <div className="font-mono-tech mt-1 text-[11px] text-zinc-500">
-            DXGI reportado: {dxgi.min_luminance.toFixed(4)} nits
+            {t("monitor.dxgiReported")}: {dxgi.min_luminance.toFixed(4)} nits
           </div>
         </div>
 
         {/* Pico Real / Alvo vs Reportado pelo EDID */}
         <div className="rounded-lg border border-cyan-500/25 bg-[#090c12] p-3.5">
           <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-cyan-400/90">
-            <span>Pico Alvo vs. EDID</span>
+            <span>{t("monitor.peakVsEdid")}</span>
             <Sparkles className="h-3.5 w-3.5 text-cyan-400" />
           </div>
           <div className="mt-1.5 flex items-baseline gap-2">
@@ -226,7 +216,7 @@ export const MonitorDiagnosticCard: React.FC<Props> = ({
             EDID CTA-861:{" "}
             {edidPeak !== null
               ? `${Math.round(edidPeak)} nits`
-              : "Não reportado"}{" "}
+              : t("monitor.edidUnreported")}{" "}
             · DXGI: {Math.round(dxgi.max_luminance)}
           </div>
         </div>
@@ -234,7 +224,7 @@ export const MonitorDiagnosticCard: React.FC<Props> = ({
         {/* Full-Frame Sustentado */}
         <div className="rounded-lg border border-zinc-800/80 bg-[#090c12] p-3.5">
           <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-zinc-500">
-            <span>Full-Frame (Alvo)</span>
+            <span>{t("monitor.fullFrame")}</span>
             <Sun className="h-3.5 w-3.5 text-amber-400/80" />
           </div>
           <div className="font-mono-tech mt-1.5 text-xl font-semibold text-zinc-100">
@@ -242,20 +232,20 @@ export const MonitorDiagnosticCard: React.FC<Props> = ({
             <span className="text-xs font-normal text-zinc-400">nits</span>
           </div>
           <div className="font-mono-tech mt-1 text-[11px] text-zinc-500">
-            Brilho SDR Windows: {Math.round(dxgi.sdr_white_level_nits)} nits
+            {t("monitor.winSdrWhite")}: {Math.round(dxgi.sdr_white_level_nits)} nits
           </div>
         </div>
 
         {/* Painel & Gamut */}
         <div className="rounded-lg border border-zinc-800/80 bg-[#090c12] p-3.5">
           <div className="text-[11px] uppercase tracking-wider text-zinc-500">
-            Arquitetura do Painel
+            {t("monitor.panelArch")}
           </div>
           <div className="mt-1.5 truncate text-sm font-semibold text-zinc-100">
             {solver.panel_type}
           </div>
           <div className="mt-1 text-[11px] text-zinc-400">
-            Gamut:{" "}
+            {t("monitor.gamut")}:{" "}
             <span className="text-zinc-200">{solver.native_gamut}</span>{" "}
             <span className="font-mono-tech text-cyan-400">
               (+{Math.round(activeParams.saturation_boost)}% sat)
@@ -322,11 +312,11 @@ export const MonitorDiagnosticCard: React.FC<Props> = ({
             <div className="mt-2 grid grid-cols-2 gap-4">
               <div>
                 <div className="mb-1 flex items-center justify-between gap-1 text-[11px]">
-                  <span className="text-zinc-400">Brilho OSD (0x10)</span>
+                  <span className="text-zinc-400">{t("monitor.osdBrightness")}</span>
                   {ddc.osd_brightness_locked_by_hdr ? (
                     <span className="inline-flex items-center gap-1 rounded border border-amber-500/35 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
                       <Lock className="h-2.5 w-2.5" />
-                      Gerenciado pelo Firmware HDR
+                      {t("monitor.firmwareManaged")}
                     </span>
                   ) : (
                     <span className="font-mono-tech text-zinc-200">

@@ -35,7 +35,7 @@
     },
     {
       "edid_id": "SAM70E5",
-      "edid_aliases": ["SAM70E4", "SAM7191", "SAM7192"],
+      "edid_aliases": ["SAM7489", "SAM70E4", "SAM7191", "SAM7192"],
       "name_patterns": ["Odyssey G5", "LS32AG50", "S32AG50", "LS32AG52", "G50A"],
       "brand": "Samsung",
       "model": "Odyssey G5 / G50A 32\" QHD (IPS 165Hz)",

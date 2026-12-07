@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-07",
+  "presets": [
+    {
+      "id": "comm-sam7489-odyssey-g5",
+      "edid_id": "SAM7489",
+      "monitor_name": "Samsung Odyssey G5 32\" QHD IPS (SAM7489)",
+      "title": "Samsung Odyssey G5 (SAM7489) — Calibrado 390 nits",
+      "author": "@Luanserph",
+      "description": "Preset calibrado para o Samsung Odyssey G5 (EDID SAM7489): piso de preto 0.300 nits evitando black crush em IPS, pico real 390 nits, full-frame 350 nits e saturação +14% proporcional aos 88% DCI-P3.",
+      "params": {
+        "min_nits": 0.30,
+        "max_nits": 390.0,
+        "max_full_frame_nits": 350.0,
+        "saturation_boost": 14.0,
+        "sdr_content_brightness": 200.0,
+        "sdr_gamma_fix": true
+      }
+    },
+    {
+      "id": "comm-sam70e5-balanced",
+      "edid_id": "SAM70E5",
+      "monitor_name": "Samsung Odyssey G5 / G50A 32\" IPS",
+      "title": "Odyssey G5 IPS — Equilibrado Sem Clipping",
+      "author": "@Luanserph",
+      "description": "Piso de preto 0.30 nits para evitar black crush no painel Fast IPS, teto real em 390 nits e ganho +14% proporcional aos 88% DCI-P3.",
+      "params": {
+        "min_nits": 0.30,
+        "max_nits": 390.0,
+        "max_full_frame_nits": 350.0,
+        "saturation_boost": 14.0,
+        "sdr_content_brightness": 200.0,
+        "sdr_gamma_fix": true
+      }
+    },
+    {
+      "id": "comm-sam7023-cinema",
+      "edid_id": "SAM7023",
+      "monitor_name": "Samsung Odyssey G7 32\" QHD VA",
+      "title": "Odyssey G7 VA — Cinema HDR600",
+      "author": "@Luanserph",
+      "description": "Aproveita o contraste VA nativo (0.045 nits) com pico 600 nits e saturação moderada +16%.",
+      "params": {
+        "min_nits": 0.045,
+        "max_nits": 600.0,
+        "max_full_frame_nits": 420.0,
+        "saturation_boost": 16.0,
+        "sdr_content_brightness": 220.0,
+        "sdr_gamma_fix": true
+      }
+    },
+    {
+      "id": "comm-dela1d5-peak1000",
+      "edid_id": "DELA1D5",
+      "monitor_name": "Alienware AW3423DWF QD-OLED",
+      "title": "AW3423DWF — Peak 1000 True Black",
+      "author": "@LumaSyncCommunity",
+      "description": "Desbloqueia o teto real de 1000 nits sobrepondo o EDID de 465 nits, com preto absoluto 0.0005 nits.",
+      "params": {
+        "min_nits": 0.0005,
+        "max_nits": 1000.0,
+        "max_full_frame_nits": 255.0,
+        "saturation_boost": 8.0,
+        "sdr_content_brightness": 200.0,
+        "sdr_gamma_fix": true
+      }
+    },
+    {
+      "id": "comm-gsm5bbf-nanoips",
+      "edid_id": "GSM5BBF",
+      "monitor_name": "LG UltraGear 27GP850 / 32GP850",
+      "title": "UltraGear Nano IPS — Precisão de Cor",
+      "author": "@LumaSyncCommunity",
+      "description": "Preserva detalhes de sombra (0.34 nits) e evita saturação excessiva no painel Nano IPS 98% DCI-P3.",
+      "params": {
+        "min_nits": 0.34,
+        "max_nits": 430.0,
+        "max_full_frame_nits": 390.0,
+        "saturation_boost": 12.0,
+        "sdr_content_brightness": 210.0,
+        "sdr_gamma_fix": true
+      }
+    },
+    {
+      "id": "comm-gsm5c43-woled",
+      "edid_id": "GSM5C43",
+      "monitor_name": "LG UltraGear OLED 27GR95QE / 32GS95UE",
+      "title": "UltraGear WOLED — True Black +12% Cor",
+      "author": "@LumaSyncCommunity",
+      "description": "Compensa a diluição do subpixel branco WOLED em altas luminâncias mantendo EOTF fiel.",
+      "params": {
+        "min_nits": 0.0005,
+        "max_nits": 1000.0,
+        "max_full_frame_nits": 270.0,
+        "saturation_boost": 12.0,
+        "sdr_content_brightness": 200.0,
+        "sdr_gamma_fix": true
+      }
+    },
+    {
+      "id": "comm-aus27a1-rog-oled",
+      "edid_id": "AUS27A1",
+      "monitor_name": "ASUS ROG Swift OLED PG27AQDM / PG32UCDM",
+      "title": "ROG Swift OLED — Console HDR Referência",
+      "author": "@LumaSyncCommunity",
+      "description": "Calibração neutra 1000 nits com correção de gamma 2.2 para desktop e jogos SDR/HDR.",
+      "params": {
+        "min_nits": 0.0005,
+        "max_nits": 1000.0,
+        "max_full_frame_nits": 265.0,
+        "saturation_boost": 10.0,
+        "sdr_content_brightness": 210.0,
+        "sdr_gamma_fix": true
+      }
+    }
+  ]
+}

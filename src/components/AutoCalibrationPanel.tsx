@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
   CheckCircle2,
   Circle,
@@ -34,17 +35,16 @@ export const AutoCalibrationPanel: React.FC<Props> = ({
   lastResult,
   onRunAuto,
 }) => {
+  const { t } = useTranslation();
+
   return (
     <section className="rounded-xl border border-zinc-800/90 bg-[#0e1118]/95 p-5 shadow-xl shadow-black/30">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-200">
-            Pipeline de Calibração Automática MHC2
+            {t("auto.title")}
           </h3>
-          <p className="mt-1 text-xs text-zinc-400">
-            Detecta hardware real (DXGI + EDID), calcula curva ST.2086/matriz 3×3, gera
-            o arquivo <code className="font-mono-tech text-cyan-300">.icm</code> ICC v4 e ativa no Windows 11 via WCS.
-          </p>
+          <p className="mt-1 text-xs text-zinc-400">{t("auto.desc")}</p>
         </div>
 
         <button
@@ -56,12 +56,12 @@ export const AutoCalibrationPanel: React.FC<Props> = ({
           {isRunning ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Calibrando Hardware...
+              {t("auto.running")}
             </>
           ) : (
             <>
               <Sparkles className="h-4 w-4" />
-              Calibrar Automaticamente
+              {t("auto.cta")}
             </>
           )}
         </button>
@@ -98,7 +98,7 @@ export const AutoCalibrationPanel: React.FC<Props> = ({
                   <Circle className="h-4 w-4 shrink-0 text-zinc-600" />
                 )}
                 <span className="text-xs font-semibold text-zinc-200">
-                  {index + 1}. {step.title}
+                  {index + 1}. {t(`auto.steps.${step.id}`)}
                 </span>
               </div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-400">
@@ -109,25 +109,27 @@ export const AutoCalibrationPanel: React.FC<Props> = ({
         })}
       </div>
 
-      {/* Notas do Solver & Resultado Instalado */}
+      {/* Notas Estruturadas Traduzidas Dinamicamente via i18next */}
       <div className="mt-4 flex flex-col gap-2">
-        {solver.notes.map((note, idx) => (
+        {solver.structured_notes.map((note, idx) => (
           <div
-            key={idx}
+            key={`${note.code}-${idx}`}
             className="rounded-lg border border-zinc-800/70 bg-[#090c12]/90 px-3 py-2 text-xs text-zinc-300"
           >
             <span className="font-mono-tech mr-2 text-[10px] uppercase text-cyan-400">
               SOLVER
             </span>
-            {note}
+            {t(`solver.notes.${note.code}`, note.params)}
           </div>
         ))}
 
         {lastResult && (
           <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200">
             <div className="font-semibold">
-              Perfil ativo instalado: {lastResult.profile_name} (
-              {(lastResult.icm_size_bytes / 1024).toFixed(1)} KB)
+              {t("auto.installedActive", {
+                name: lastResult.profile_name,
+                kb: (lastResult.icm_size_bytes / 1024).toFixed(1),
+              })}
             </div>
             <div className="font-mono-tech mt-0.5 truncate text-[11px] text-emerald-300/80">
               {lastResult.installed_path}

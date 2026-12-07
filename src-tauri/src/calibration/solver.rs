@@ -1,4 +1,6 @@
 use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::collections::HashMap;
 
 use crate::calibration::panel_db::{PanelDatabase, PanelPreset};
 use crate::display::dxgi_probe::{DisplayPrimaries, DxgiDisplayInfo};
@@ -10,6 +12,34 @@ pub enum MatchSource {
     ExactEdid,
     ModelPattern,
     EdidHeuristic,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum SolverNoteCode {
+    PresetHardwareProfile,
+    EdidPeakDivergence,
+    EdidSuspiciousPeakClamped,
+    HeuristicEdidFallback,
+    OledBlackFloorDetected,
+    GamutSaturationCapped,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SolverNote {
+    pub code: SolverNoteCode,
+    #[serde(default)]
+    pub params: HashMap<String, Value>,
+}
+
+impl SolverNote {
+    pub fn new(code: SolverNoteCode, entries: Vec<(&str, Value)>) -> Self {
+        let mut params = HashMap::new();
+        for (k, v) in entries {
+            params.insert(k.to_string(), v);
+        }
+        Self { code, params }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -37,19 +67,10 @@ pub struct SolverReport {
     pub real_peak_nits: f64,
     pub edid_delta_nits: Option<f64>,
     pub recommended: CalibrationParameters,
-    pub notes: Vec<String>,
+    pub structured_notes: Vec<SolverNote>,
 }
 
 /// Calcula o limite máximo seguro de saturação automática proporcional à cobertura DCI-P3 do painel.
-///
-/// Para painéis LCD (IPS/VA):
-/// - 72% DCI-P3 (sRGB puro) -> teto +6%
-/// - 88% DCI-P3 (ex: Odyssey G5 IPS) -> teto +14% (evita clipping de primárias)
-/// - 95% DCI-P3 (ex: Odyssey G7 VA) -> teto +18%
-/// - 100% DCI-P3 -> teto +20%
-///
-/// Para painéis OLED / QD-OLED (volume de cor nativo alto):
-/// - teto entre +6% e +12%.
 pub fn compute_auto_saturation_boost(
     dci_p3_coverage: f64,
     is_oled: bool,
@@ -82,7 +103,6 @@ pub fn estimate_dci_p3_coverage(primaries: &DisplayPrimaries) -> f64 {
     }
 
     let area = 0.5 * ((rx * (gy - by)) + (gx * (by - ry)) + (bx * (ry - gy))).abs();
-    // Área do triângulo DCI-P3 no espaço CIE 1931 xy (~0.1518)
     const DCI_P3_AREA: f64 = 0.1518;
     ((area / DCI_P3_AREA) * 100.0).clamp(72.0, 100.0)
 }
@@ -97,7 +117,7 @@ fn clamp_params(mut params: CalibrationParameters) -> CalibrationParameters {
 }
 
 /// Combina os dados reais do banco de painéis, bloco CTA-861 do EDID e telemetria DXGI
-/// para calcular os parâmetros ótimos de calibração MHC2 com fonte única de verdade.
+/// para calcular os parâmetros ótimos de calibração MHC2 com notas estruturadas traduzíveis.
 pub fn solve_calibration(
     dxgi: &DxgiDisplayInfo,
     edid: Option<&EdidInfo>,
@@ -119,17 +139,23 @@ pub fn solve_calibration(
         return build_from_preset(preset, exact, edid_reported_peak, dxgi_peak);
     }
 
-    let mut notes = Vec::new();
+    let mut structured_notes = Vec::new();
     let best_max = edid_reported_peak
         .filter(|&v| v >= 200.0 && v <= 4000.0)
         .or_else(|| (dxgi_peak >= 200.0 && dxgi_peak <= 4000.0).then_some(dxgi_peak))
         .unwrap_or(400.0);
 
     let calibrated_max = if best_max > 1400.0 && dxgi_fall < 450.0 {
-        notes.push(format!(
-            "EDID reportou pico suspeito ({best_max:.0} nits) com full-frame baixo ({dxgi_fall:.0} nits). Limitado com segurança."
+        let clamped = best_max.min(1000.0);
+        structured_notes.push(SolverNote::new(
+            SolverNoteCode::EdidSuspiciousPeakClamped,
+            vec![
+                ("reported_nits", json!(best_max.round() as i64)),
+                ("fall_nits", json!(dxgi_fall.round() as i64)),
+                ("clamped_nits", json!(clamped.round() as i64)),
+            ],
         ));
-        best_max.min(1000.0)
+        clamped
     } else {
         best_max
     };
@@ -159,15 +185,19 @@ pub fn solve_calibration(
         200.0
     };
 
-    notes.push(format!(
-        "Monitor não catalogado em panels.json; parâmetros derivados da análise CTA-861 EDID + DXGI (cobertura estimada {:.0}% DCI-P3 → saturação +{:.0}%).",
-        dci_p3_coverage, saturation_boost
+    structured_notes.push(SolverNote::new(
+        SolverNoteCode::HeuristicEdidFallback,
+        vec![
+            ("dci_p3", json!(dci_p3_coverage.round() as i64)),
+            ("sat_boost", json!(saturation_boost.round() as i64)),
+        ],
     ));
+
     if is_likely_oled {
-        notes.push(
-            "Piso de preto próximo de zero detectado (perfil compatível com painel OLED / Mini-LED)."
-                .to_string(),
-        );
+        structured_notes.push(SolverNote::new(
+            SolverNoteCode::OledBlackFloorDetected,
+            vec![("min_nits", json!(calibrated_min))],
+        ));
     }
 
     let recommended = clamp_params(CalibrationParameters {
@@ -186,18 +216,18 @@ pub fn solve_calibration(
             .map(|s| s.to_string())
             .unwrap_or_else(|| dxgi.friendly_name.clone()),
         panel_type: if is_likely_oled {
-            "OLED / Alto Contraste (Heurística EDID)".to_string()
+            "OLED / True Black".to_string()
         } else {
-            "LCD / LED HDR (Heurística EDID)".to_string()
+            "LCD / LED HDR".to_string()
         },
-        native_gamut: format!("~{:.0}% DCI-P3 (Primárias DXGI)", dci_p3_coverage),
+        native_gamut: format!("~{:.0}% DCI-P3", dci_p3_coverage),
         dci_p3_coverage,
         edid_reported_peak_nits: edid_reported_peak,
         dxgi_reported_peak_nits: dxgi_peak,
         real_peak_nits: recommended.max_nits,
         edid_delta_nits: delta,
         recommended,
-        notes,
+        structured_notes,
     }
 }
 
@@ -207,7 +237,6 @@ fn build_from_preset(
     edid_reported_peak: Option<f64>,
     dxgi_peak: f64,
 ) -> SolverReport {
-    let mut notes = vec![preset.notes.clone()];
     let is_oled = preset.real_min_nits <= 0.005
         || preset.panel_type.to_ascii_uppercase().contains("OLED");
     let saturation_boost = compute_auto_saturation_boost(
@@ -225,15 +254,50 @@ fn build_from_preset(
         sdr_gamma_fix: true,
     });
 
+    let mut structured_notes = vec![SolverNote::new(
+        SolverNoteCode::PresetHardwareProfile,
+        vec![
+            ("model", json!(format!("{} {}", preset.brand, preset.model))),
+            ("min_nits", json!(recommended.min_nits)),
+            ("max_nits", json!(recommended.max_nits.round() as i64)),
+            ("fall_nits", json!(recommended.max_full_frame_nits.round() as i64)),
+            ("dci_p3", json!(preset.dci_p3_coverage.round() as i64)),
+            ("sat_boost", json!(recommended.saturation_boost.round() as i64)),
+        ],
+    )];
+
+    if preset.dci_p3_coverage <= 90.0 {
+        structured_notes.push(SolverNote::new(
+            SolverNoteCode::GamutSaturationCapped,
+            vec![
+                ("dci_p3", json!(preset.dci_p3_coverage.round() as i64)),
+                ("sat_boost", json!(recommended.saturation_boost.round() as i64)),
+            ],
+        ));
+    }
+
+    if is_oled {
+        structured_notes.push(SolverNote::new(
+            SolverNoteCode::OledBlackFloorDetected,
+            vec![("min_nits", json!(recommended.min_nits))],
+        ));
+    }
+
     let delta = edid_reported_peak.map(|edid_p| recommended.max_nits - edid_p);
 
     if let Some(edid_p) = edid_reported_peak {
         let diff = (recommended.max_nits - edid_p).abs();
         if diff >= 35.0 {
-            notes.push(format!(
-                "Divergência EDID detectada: o monitor informa {edid_p:.0} nits no CTA-861, mas o hardware real atinge {:.0} nits (ajuste de {:+.0} nits aplicado).",
-                recommended.max_nits,
-                recommended.max_nits - edid_p
+            structured_notes.push(SolverNote::new(
+                SolverNoteCode::EdidPeakDivergence,
+                vec![
+                    ("edid_nits", json!(edid_p.round() as i64)),
+                    ("real_nits", json!(recommended.max_nits.round() as i64)),
+                    (
+                        "delta_nits",
+                        json!((recommended.max_nits - edid_p).round() as i64),
+                    ),
+                ],
             ));
         }
     }
@@ -253,7 +317,7 @@ fn build_from_preset(
         real_peak_nits: recommended.max_nits,
         edid_delta_nits: delta,
         recommended,
-        notes,
+        structured_notes,
     }
 }
 
@@ -303,7 +367,7 @@ mod tests {
     }
 
     #[test]
-    fn solver_unifies_real_peak_and_caps_odyssey_g5_saturation() {
+    fn solver_unifies_real_peak_and_emits_structured_notes() {
         let db = PanelDatabase::load(None).expect("DB embutido");
         let dxgi = sample_dxgi(
             "Odyssey G50A",
@@ -319,5 +383,13 @@ mod tests {
         assert_eq!(report.recommended.saturation_boost, 14.0);
         assert_eq!(report.real_peak_nits, report.recommended.max_nits);
         assert!((report.recommended.min_nits - 0.30).abs() < 1e-6);
+        assert!(report
+            .structured_notes
+            .iter()
+            .any(|n| n.code == SolverNoteCode::PresetHardwareProfile));
+        assert!(report
+            .structured_notes
+            .iter()
+            .any(|n| n.code == SolverNoteCode::GamutSaturationCapped));
     }
 }

@@ -1,6 +1,6 @@
 [package]
 name = "lumasync-hdr"
-version = "1.0.0"
+version = "1.1.0"
 description = "LumaSync HDR - Calibração automática de HDR baseada no hardware real do monitor para Windows 11"
 authors = ["LumaSync HDR"]
 edition = "2021"
@@ -13,7 +13,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -34,6 +34,9 @@ windows = { version = "0.58", features = [
     "Win32_Devices_Display",
     "Win32_System_Registry",
     "Win32_System_LibraryLoader",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
 ] }
 

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Database,
   Download,
@@ -31,6 +32,7 @@ export const ProfilesBackupPanel: React.FC<Props> = ({
   onRestoreOriginal,
   onLoadPreset,
 }) => {
+  const { t } = useTranslation();
   const [showPresets, setShowPresets] = useState(false);
   const { wcs, backup } = monitor;
 
@@ -40,7 +42,7 @@ export const ProfilesBackupPanel: React.FC<Props> = ({
         <div className="flex items-center gap-2.5">
           <ShieldCheck className="h-4 w-4 text-emerald-400" />
           <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-200">
-            Perfis Salvos & Backup WCS
+            {t("backup.title")}
           </h3>
         </div>
 
@@ -52,8 +54,8 @@ export const ProfilesBackupPanel: React.FC<Props> = ({
           >
             <Database className="h-3.5 w-3.5 text-cyan-400" />
             {showPresets
-              ? "Ocultar Banco de Painéis"
-              : `Banco de Painéis (${presets.length})`}
+              ? t("backup.hideDb")
+              : t("backup.showDb", { count: presets.length })}
           </button>
 
           <button
@@ -63,7 +65,7 @@ export const ProfilesBackupPanel: React.FC<Props> = ({
             className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-100 transition hover:border-cyan-500/40 hover:bg-zinc-800 disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5 text-cyan-400" />
-            {isExporting ? "Exportando..." : "Exportar .ICM"}
+            {isExporting ? t("backup.exporting") : t("backup.exportIcm")}
           </button>
 
           <button
@@ -73,7 +75,7 @@ export const ProfilesBackupPanel: React.FC<Props> = ({
             className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20 disabled:opacity-50"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            {isRestoring ? "Restaurando..." : "Restaurar Original (1 Clique)"}
+            {isRestoring ? t("backup.restoring") : t("backup.restore")}
           </button>
         </div>
       </div>

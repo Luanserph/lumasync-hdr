@@ -1,0 +1,189 @@
+{
+  "app": {
+    "subtitle": "Calibração automática de hardware via DXGI 1.6, EDID CTA-861 & WCS",
+    "rescan": "Reescanear Hardware",
+    "loading": "Consultando DXGI 1.6, Registro EDID e Windows Color System...",
+    "noDisplay": "Nenhum monitor ativo detectado via DXGI.",
+    "probeErrorTitle": "Não foi possível consultar o subsistema de vídeo do Windows"
+  },
+  "tabs": {
+    "calibration": "Calibração",
+    "gaming": "Jogos HDR",
+    "presets": "Presets & Comunidade",
+    "system": "Sistema"
+  },
+  "monitor": {
+    "matchExact": "DB Hardware Exato",
+    "matchPattern": "DB Modelo Correspondente",
+    "matchHeuristic": "Heurística EDID + DXGI",
+    "hdrActive": "HDR ATIVO",
+    "hdrOff": "HDR DESLIGADO",
+    "toggling": "Alternando...",
+    "lowBitBadge": "8-bit em HDR (trocar para 10 bpc)",
+    "lowBitTitle": "Alerta de Profundidade de Cor ({{bits}}-bit ativo em HDR)",
+    "lowBitBody": "Sinal HDR10 em {{bits}}-bit depende de dithering temporal e pode gerar banding. Abra Painel de Controle NVIDIA → Mudar resolução → Usar configurações de cor da NVIDIA → Profundidade de cor de saída: 10 bpc (RGB Completo).",
+    "blackFloor": "Piso de Preto (Alvo)",
+    "dxgiReported": "DXGI reportado",
+    "peakVsEdid": "Pico Alvo vs. EDID",
+    "edidUnreported": "Não reportado",
+    "fullFrame": "Full-Frame (Alvo)",
+    "winSdrWhite": "Brilho SDR Windows",
+    "panelArch": "Arquitetura do Painel",
+    "gamut": "Gamut",
+    "primariesTitle": "Primárias RGB DXGI (CIE 1931 x, y)",
+    "ddcTitle": "DDC/CI Hardware (dxva2.dll)",
+    "ddcActive": "VCP 0x10 / 0x12 Ativo",
+    "ddcLocked": "Bloqueado em HDR",
+    "ddcUnavailable": "Indisponível",
+    "osdBrightness": "Brilho OSD (0x10)",
+    "osdContrast": "Contraste OSD (0x12)",
+    "firmwareManaged": "Gerenciado pelo Firmware HDR"
+  },
+  "solver": {
+    "notes": {
+      "preset_hardware_profile": "Perfil calibrado para {{model}}: piso {{min_nits}} nits, pico real {{max_nits}} nits, full-frame {{fall_nits}} nits e ganho +{{sat_boost}}% ({{dci_p3}}% DCI-P3).",
+      "edid_peak_divergence": "Divergência EDID detectada: o monitor informa {{edid_nits}} nits no CTA-861, mas o hardware real atinge {{real_nits}} nits (ajuste de {{delta_nits}} nits aplicado).",
+      "edid_suspicious_peak_clamped": "EDID reportou pico suspeito ({{reported_nits}} nits) com full-frame baixo ({{fall_nits}} nits). Limitado com segurança em {{clamped_nits}} nits.",
+      "heuristic_edid_fallback": "Monitor não catalogado em panels.json; parâmetros derivados da análise CTA-861 + DXGI (cobertura estimada {{dci_p3}}% DCI-P3 → saturação +{{sat_boost}}%).",
+      "oled_black_floor_detected": "Piso de preto absoluto detectado ({{min_nits}} nits), compatível com painel OLED / True Black.",
+      "gamut_saturation_capped": "Saturação automática limitada a +{{sat_boost}}% proporcionalmente à cobertura de {{dci_p3}}% DCI-P3 para evitar clipping cromático."
+    }
+  },
+  "auto": {
+    "title": "Pipeline de Calibração Automática MHC2",
+    "desc": "Detecta hardware real (DXGI + EDID), calcula curva ST.2086/matriz 3×3, gera o arquivo .icm ICC v4 e ativa no Windows 11 via WCS.",
+    "cta": "Calibrar Automaticamente",
+    "running": "Calibrando Hardware...",
+    "steps": {
+      "detect": "Detecção DXGI + EDID",
+      "solve": "Solver de Painel",
+      "build": "Geração ICC v4 MHC2",
+      "install": "Instalação Windows WCS"
+    },
+    "installedActive": "Perfil ativo instalado: {{name}} ({{kb}} KB)"
+  },
+  "pqChart": {
+    "title": "Curva EOTF SMPTE ST.2084 (PQ) — Antes vs. Depois",
+    "subtitle": "Comparação logarítmica entre o limite EDID/DXGI bruto e o perfil MHC2 calibrado",
+    "before": "Antes (EDID/DXGI: {{peak}} nits)",
+    "after": "Depois (LumaSync MHC2: {{peak}} nits)",
+    "xAxis": "Sinal de Entrada PQ (0% → 100%)",
+    "yAxis": "Luminância (nits)"
+  },
+  "fine": {
+    "title": "Modo Ajuste Fino & Teste Visual",
+    "resetSolver": "Restaurar Solver",
+    "visualTest": "Teste Visual (Clipping)",
+    "minNits": "Min Nits (Piso de Preto ST.2086)",
+    "maxNits": "Max Nits (Pico de Brilho HDR)",
+    "fullFrame": "Full-Frame Nits (Tela Cheia 100% APL)",
+    "saturation": "Saturação HDR (Ganho Matriz 3×3 MHC2)",
+    "sdrBrightness": "Brilho de Conteúdo SDR (Referência)",
+    "lutTitle": "1D LUT Calibrada (Correção sRGB → Gamma 2.2)",
+    "lutDesc": "Reduz elevação de cinzas em baixas luzes causada pela curva piecewise do compositor HDR do Windows 11.",
+    "apply": "Aplicar Ajuste Fino no Windows (MHC2)",
+    "applying": "Gerando e Aplicando Perfil..."
+  },
+  "backup": {
+    "title": "Perfis Salvos & Backup WCS",
+    "showDb": "Banco de Painéis ({{count}})",
+    "hideDb": "Ocultar Banco de Painéis",
+    "exportIcm": "Exportar .ICM",
+    "exporting": "Exportando...",
+    "restore": "Restaurar Original (1 Clique)",
+    "restoring": "Restaurando...",
+    "activeWcs": "Perfil HDR Padrão (Windows WCS)",
+    "factoryDefault": "Padrão de fábrica do Windows (nenhum ICC HDR)",
+    "snapshotTitle": "Snapshot Protegido (app_state.json)",
+    "originalProfile": "Perfil original de fábrica",
+    "noBackup": "Ao calibrar, o LumaSync protege automaticamente o perfil HDR anterior em app_state.json.",
+    "load": "Carregar"
+  },
+  "gaming": {
+    "title": "Central de Jogos HDR",
+    "subtitle": "Monitora executáveis em segundo plano (CreateToolhelp32Snapshot · 3s) para ativar HDR e aplicar presets automaticamente.",
+    "watcherActive": "Watcher Ativo (3s · Baixa Prioridade)",
+    "addTitle": "Cadastrar Novo Jogo",
+    "gameName": "Nome do Jogo",
+    "exeName": "Executável (.exe)",
+    "browseExe": "Procurar .exe",
+    "pickRunning": "Escolher Processo Ativo",
+    "refreshProcs": "Atualizar Processos",
+    "autoHdr": "Ativar HDR ao iniciar",
+    "revertHdr": "Reverter HDR ao fechar",
+    "presetLabel": "Preset MHC2 Automático",
+    "presetNone": "Manter perfil atual",
+    "addGame": "Salvar Jogo",
+    "registeredTitle": "Jogos Cadastrados ({{count}})",
+    "emptyGames": "Nenhum jogo cadastrado. Adicione um executável acima para automação HDR.",
+    "calcTitle": "Calculadora de Calibração In-Game",
+    "calcSubtitle": "Valores exatos derivados da sua calibração ativa ({{min}} – {{max}} nits | SDR {{sdr}} nits)",
+    "directNits": "Escala Nits Diretos (ST.2084)",
+    "directNitsHint": "Cyberpunk 2077, Resident Evil, Forza, Horizon",
+    "paperWhite": "Paper White + Peak Brightness",
+    "paperWhiteHint": "Call of Duty, Assassin's Creed, Ports PlayStation PC",
+    "scale100": "Escala 0–100 (Normalizada)",
+    "scale100Hint": "Halo Infinite, Destiny 2, Sliders Unreal Engine",
+    "evStops": "Passos de Exposição (EV / Stops)",
+    "evStopsHint": "Elden Ring, Starfield, RE Engine / Unity HDR",
+    "activeGameBanner": "Jogo ativo detectado: {{name}} ({{exe}})"
+  },
+  "presets": {
+    "title": "Hub de Presets & Comunidade",
+    "subtitle": "Aplique perfis rápidos, importe/exporte arquivos .lumasync.json ou baixe calibrações da comunidade para o seu painel.",
+    "quickTitle": "Presets Locais Rápidos",
+    "quick": {
+      "reference": {
+        "name": "Referência Fiel",
+        "desc": "Curva EOTF neutra, saturação conservadora e correção Gamma 2.2 ativa para fidelidade criativa."
+      },
+      "competitive": {
+        "name": "Competitivo / Visibilidade",
+        "desc": "Maior legibilidade em sombras, boost cromático extra e UI mais brilhante (240 nits) para jogos FPS."
+      },
+      "cinema": {
+        "name": "Cinema HDR",
+        "desc": "Contraste profundo para sala escura, Paper White em 180 nits e preservação total de altas luzes."
+      }
+    },
+    "ioTitle": "Meus Presets & Compartilhamento",
+    "saveCurrent": "Salvar Atual como Preset",
+    "importJson": "Importar .lumasync.json",
+    "exportJson": "Exportar .lumasync.json",
+    "shareGithub": "Compartilhar Preset (GitHub Issue)",
+    "communityTitle": "Presets da Comunidade",
+    "filterMine": "Meu Monitor ({{edid}})",
+    "filterAll": "Todos ({{count}})",
+    "refreshCommunity": "Atualizar do GitHub",
+    "sourceOnline": "Sincronizado com GitHub",
+    "sourceCache": "Cache Local / Offline",
+    "applyNow": "Aplicar Agora",
+    "loadSliders": "Carregar",
+    "noCommunityMatch": "Nenhum preset comunitário encontrado para {{edid}}. Seja o primeiro clicando em Compartilhar Preset!"
+  },
+  "system": {
+    "title": "Configurações do Sistema & Bandeja",
+    "subtitle": "Gerencie execução em segundo plano, proteção contra resets de driver e inicialização com o Windows 11.",
+    "trayToggleTitle": "Minimizar para a bandeja ao fechar a janela",
+    "trayToggleDesc": "Mantém o LumaSync HDR ativo silenciosamente na bandeja do sistema (System Tray) para o Watcher de Jogos e Driver Guard.",
+    "guardToggleTitle": "Driver Guard (Proteção de Perfil WCS)",
+    "guardToggleDesc": "Detecta mudanças de display/driver via WM_DISPLAYCHANGE e reaplica automaticamente o perfil LumaSync_*.icm se o Windows resetar o padrão.",
+    "autostartToggleTitle": "Iniciar com o Windows",
+    "autostartToggleDesc": "Registra o LumaSync HDR em HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run iniciando minimizado na bandeja.",
+    "reapplyNow": "Reaplicar Calibração Atual no WCS",
+    "trayMenuTitle": "Atalhos da Bandeja do Sistema",
+    "trayMenuItems": "Clique esquerdo: Abrir janela · Menu direito: Abrir LumaSync HDR, Alternar HDR Windows, Reaplicar Calibração Atual e Sair.",
+    "guardLogTitle": "Histórico do Driver Guard",
+    "guardLogEmpty": "Nenhuma intervenção necessária nesta sessão. Seu perfil WCS está intacto."
+  },
+  "toasts": {
+    "calibrated": "Perfil '{{name}}' instalado e ativado imediatamente em CURRENT_USER.",
+    "hdrOn": "Modo HDR ativado no monitor via DisplayConfig.",
+    "hdrOff": "Modo HDR desativado (SDR restaurado).",
+    "exported": "Arquivo exportado para: {{path}}",
+    "presetLoaded": "Preset '{{name}}' carregado nos controles.",
+    "settingsSaved": "Configurações do sistema salvas.",
+    "reapplied": "Calibração '{{name}}' reaplicada no Windows WCS.",
+    "driverGuardRestored": "Driver Guard protegeu e reaplicou '{{name}}' após mudança de driver/display."
+  }
+}

@@ -122,10 +122,24 @@ export interface DisplayBackupState {
   original_osd_brightness: number | null;
   installed_profile_name: string | null;
   installed_profile_path: string | null;
+  last_applied_params?: CalibrationParameters | null;
   hdr_brightness_managed: boolean;
 }
 
 export type MatchSource = "exact_edid" | "model_pattern" | "edid_heuristic";
+
+export type SolverNoteCode =
+  | "preset_hardware_profile"
+  | "edid_peak_divergence"
+  | "edid_suspicious_peak_clamped"
+  | "heuristic_edid_fallback"
+  | "oled_black_floor_detected"
+  | "gamut_saturation_capped";
+
+export interface SolverNote {
+  code: SolverNoteCode;
+  params: Record<string, string | number | boolean>;
+}
 
 export interface CalibrationParameters {
   min_nits: number;
@@ -147,7 +161,7 @@ export interface SolverReport {
   real_peak_nits: number;
   edid_delta_nits: number | null;
   recommended: CalibrationParameters;
-  notes: string[];
+  structured_notes: SolverNote[];
 }
 
 export interface MonitorDiagnostic {
@@ -170,6 +184,69 @@ export interface DisplayHdrChangedEvent {
   device_name: string;
   hdr_enabled: boolean;
   osd_action: string | null;
+}
+
+export interface DriverGuardEvent {
+  display_id: string;
+  device_name: string;
+  profile_name: string;
+  previous_detected: string | null;
+}
+
+export interface GameProfile {
+  id: string;
+  name: string;
+  exe_name: string;
+  exe_path: string | null;
+  auto_enable_hdr: boolean;
+  revert_hdr_on_exit: boolean;
+  preset_id: string | null;
+  enabled: boolean;
+}
+
+export interface RunningProcessInfo {
+  exe_name: string;
+  pid: number;
+}
+
+export interface GameWatcherEvent {
+  kind: "launched" | "exited";
+  game_id: string;
+  game_name: string;
+  exe_name: string;
+  hdr_changed: boolean;
+  preset_applied: string | null;
+}
+
+export interface SavedPreset {
+  id: string;
+  name: string;
+  edid_id: string | null;
+  author: string | null;
+  description: string | null;
+  params: CalibrationParameters;
+}
+
+export interface CommunityPreset {
+  id: string;
+  edid_id: string;
+  monitor_name: string;
+  title: string;
+  author: string;
+  description: string;
+  params: CalibrationParameters;
+}
+
+export interface CommunityPresetsFile {
+  schema_version: string;
+  updated_at: string;
+  presets: CommunityPreset[];
+}
+
+export interface SystemSettingsView {
+  minimize_to_tray: boolean;
+  driver_guard_enabled: boolean;
+  autostart_enabled: boolean;
 }
 
 export interface CalibrationResult {
