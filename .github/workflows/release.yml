@@ -1,0 +1,60 @@
+name: Release LumaSync HDR (Windows)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Rust stable (MSVC)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run Rust unit tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Typecheck & build frontend
+        run: npm run build
+
+      - name: Build Tauri installers (.exe & .msi) and publish Release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "LumaSync HDR ${{ github.ref_name }}"
+          releaseBody: |
+            ## LumaSync HDR ${{ github.ref_name }}
+
+            Calibração automática de HDR para Windows 11 baseada em hardware real (`DXGI 1.6` + `EDID CTA-861`), compilação binária **ICC v4 + tag Microsoft `MHC2`**, associação imediata em **WCS `CURRENT_USER`** e janela nativa **Direct3D 11 / DXGI HDR10** (`R10G10B10A2_UNORM` · `SMPTE ST.2084 PQ`).
+
+            ### Instaladores inclusos
+            - **NSIS Setup (`.exe`)** — recomendado para instalação rápida.
+            - **Windows Installer (`.msi`)** — pacote MSI padrão.
+          releaseDraft: false
+          prerelease: false
+          args: --bundles nsis,msi

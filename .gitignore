@@ -5,7 +5,7 @@ dist-ssr/
 src-tauri/target/
 src-tauri/WixTools/
 
-# Debug Symbols & Generated Color Profiles / Runtime State
+# Debug Symbols, Generated Color Profiles & Runtime State
 *.pdb
 *.icm
 app_state.json
@@ -18,3 +18,7 @@ app_state.json
 # OS Artifacts
 .DS_Store
 Thumbs.db
+
+# Always track documentation screenshots and app icons
+!docs/**/*.png
+!src-tauri/icons/**
